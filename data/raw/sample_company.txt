@@ -1,0 +1,32 @@
+Acme Corporation — Employee Handbook (excerpt)
+================================================
+
+About Acme
+----------
+Acme Corporation was founded in 2014 and is headquartered in Bengaluru, India.
+The company builds developer-productivity tools used by more than 2,000
+enterprise customers worldwide.
+
+Working hours
+-------------
+Standard working hours are 9:30 AM to 6:30 PM, Monday through Friday.
+Employees may use up to two "flex Fridays" per month and work remotely with
+manager approval.
+
+Leave policy
+------------
+Every full-time employee receives 24 days of paid leave per calendar year,
+in addition to 12 public holidays. Unused leave (up to 10 days) may be
+carried over to the next year. Sick leave is granted separately at 10 days
+per year and does not require advance approval.
+
+Reimbursements
+--------------
+Internet bills up to ₹1,500 per month are reimbursable on submission of a
+valid invoice. Hardware purchases above ₹25,000 require approval from the
+employee's manager and the IT department.
+
+Contact
+-------
+For HR queries, write to people@acme.example. For IT support, raise a
+ticket at https://support.acme.example or email it-help@acme.example.

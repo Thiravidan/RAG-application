@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Env
+.env
+
+# Data / DB / vectors (keep folders via .gitkeep)
+data/processed/*
+!data/processed/.gitkeep
+data/*.db
+data/*.log
+vectordb/*
+!vectordb/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
