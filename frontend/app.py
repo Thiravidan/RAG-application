@@ -13,9 +13,9 @@ load_dotenv()
 
 API_BASE = os.getenv("API_BASE_URL", "http://localhost:8000").rstrip("/")
 
-st.set_page_config(page_title="RAG App", page_icon="📚", layout="wide")
-st.title("📚 RAG Assistant")
-st.caption(f"API: `{API_BASE}`")
+st.set_page_config(page_title="Self-Healing RAG", page_icon="🔧", layout="wide")
+st.title("🔧 Self-Healing RAG Assistant")
+st.caption(f"API: `{API_BASE}` · Self-healing retrieval enabled")
 
 
 # ---------- session state ----------
@@ -83,6 +83,7 @@ with st.sidebar:
     top_k = st.slider("Top-K", 1, 10, 4)
     temperature = st.slider("Temperature", 0.0, 1.5, 0.2, 0.1)
     streaming = st.toggle("Stream response", value=True)
+    self_healing = st.toggle("Self-healing retrieval", value=True)
 
     st.divider()
     if st.button("🩺 Health check", use_container_width=True):
@@ -161,6 +162,7 @@ if prompt:
         "temperature": temperature,
         "conversation_id": st.session_state.conversation_id,
         "stream": bool(streaming),
+        "self_healing": bool(self_healing),
     }
 
     with st.chat_message("assistant"):
@@ -180,6 +182,27 @@ if prompt:
                 sources = final_meta.get("sources", [])
                 if final_meta.get("conversation_id"):
                     st.session_state.conversation_id = final_meta["conversation_id"]
+                # --- Self-healing badge ---
+                conf = final_meta.get("confidence", "")
+                badge_color = {"HIGH": "🟢", "MEDIUM": "🟡", "LOW": "🔴", "FAILED": "⛔"}.get(conf, "⚪")
+                if conf:
+                    healed = final_meta.get("healing_triggered", False)
+                    attempts = final_meta.get("attempts", 1)
+                    best_score = final_meta.get("best_score", 0)
+                    rewrites = final_meta.get("rewrites_tried", [])
+                    st.caption(
+                        f"{badge_color} Confidence: **{conf}** · "
+                        f"Score: `{best_score:.2f}` · Attempts: `{attempts}`"
+                        + (f" · 🔧 Healed with {len(rewrites)} rewrite(s)" if healed else "")
+                    )
+                    if healed and rewrites:
+                        with st.expander("🔧 Self-healing details"):
+                            for i, rw in enumerate(rewrites, 1):
+                                st.markdown(f"**Rewrite {i}:** `{rw}`")
+                    if final_meta.get("issues"):
+                        with st.expander("⚠️ Validation issues"):
+                            for issue in final_meta["issues"]:
+                                st.warning(issue)
                 st.session_state.messages.append(
                     {"role": "assistant", "content": acc, "sources": sources}
                 )
@@ -196,6 +219,27 @@ if prompt:
                 data = r.json()
                 placeholder.markdown(data["answer"])
                 st.session_state.conversation_id = data["conversation_id"]
+                # --- Self-healing badge (non-stream) ---
+                conf = data.get("confidence", "")
+                if conf:
+                    badge_color = {"HIGH": "🟢", "MEDIUM": "🟡", "LOW": "🔴", "FAILED": "⛔"}.get(conf, "⚪")
+                    healed = data.get("healing_triggered", False)
+                    best_score = data.get("best_score", 0)
+                    attempts = data.get("attempts", 1)
+                    rewrites = data.get("rewrites_tried", [])
+                    st.caption(
+                        f"{badge_color} Confidence: **{conf}** · "
+                        f"Score: `{best_score:.2f}` · Attempts: `{attempts}`"
+                        + (f" · 🔧 Healed with {len(rewrites)} rewrite(s)" if healed else "")
+                    )
+                    if healed and rewrites:
+                        with st.expander("🔧 Self-healing details"):
+                            for i, rw in enumerate(rewrites, 1):
+                                st.markdown(f"**Rewrite {i}:** `{rw}`")
+                    if data.get("issues"):
+                        with st.expander("⚠️ Validation issues"):
+                            for issue in data["issues"]:
+                                st.warning(issue)
                 st.session_state.messages.append(
                     {
                         "role": "assistant",

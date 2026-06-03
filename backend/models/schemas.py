@@ -46,12 +46,21 @@ class QueryRequest(BaseModel):
     conversation_id: Optional[str] = None
     temperature: float = Field(default=0.2, ge=0.0, le=2.0)
     stream: bool = Field(default=False)
+    self_healing: bool = Field(default=True, description="Enable self-healing retrieval.")
 
 
 class QueryResponse(BaseModel):
     answer: str
     sources: list[SourceCitation]
     conversation_id: str
+    # Self-healing metadata
+    confidence: str = "UNKNOWN"           # HIGH / MEDIUM / LOW / FAILED
+    grounded: bool = True
+    healing_triggered: bool = False
+    rewrites_tried: list[str] = []
+    best_score: float = 0.0
+    attempts: int = 1
+    issues: list[str] = []
 
 
 # ---------- /health ----------
